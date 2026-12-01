@@ -100,6 +100,7 @@
             </div>
           </template>
         </el-input>
+        <el-input v-model="addForm.password" type="password" :placeholder="$t('password')" autocomplete="off" @keyup.enter="submit"></el-input>
         <el-button class="btn" type="primary" @click="submit" :loading="addLoading"
         >{{ $t('add') }}
         </el-button>
@@ -178,6 +179,7 @@ const turnstileContainerKey = ref(0)
 let first = true
 const addForm = reactive({
   email: '',
+  password: '',
   suffix: settingStore.domainList[0]
 })
 let skeletonRows = 10
@@ -465,6 +467,14 @@ function submit() {
     })
     return
   }
+  if (!addForm.password) {
+    ElMessage({
+      message: t('emptyPwdMsg'),
+      type: "error",
+      plain: true
+    })
+    return
+  }
 
   if (addForm.email.length < settingStore.settings.minEmailPrefix) {
     ElMessage({
@@ -514,9 +524,10 @@ function submit() {
   }
 
   addLoading.value = true
-  accountAdd(addForm.email + addForm.suffix, verifyToken).then(account => {
+  accountAdd(addForm.email + addForm.suffix, verifyToken, addForm.password).then(account => {
     addLoading.value = false
     addForm.email = ''
+    addForm.password = '';
     accounts.push(account)
     verifyToken = ''
     settingStore.settings.addVerifyOpen = account.addVerifyOpen
