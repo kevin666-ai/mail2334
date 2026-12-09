@@ -73,7 +73,6 @@ const accountService = {
 			}
 		}
 
-		const userRow = await userService.selectById(c, userId);
 		const roleRow = await roleService.selectById(c, userRow.type);
 
 		if (userRow.email !== c.env.admin) {
